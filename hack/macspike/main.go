@@ -33,7 +33,10 @@ func main() {
 		log.Fatal("usage: macspike <tart vm dir>")
 	}
 	dir := os.Args[1]
-	raw, err := os.ReadFile(filepath.Join(dir, "config.json"))
+	root, err := os.OpenRoot(dir)
+	must(err)
+	raw, err := root.ReadFile("config.json")
+	must(root.Close())
 	must(err)
 	var cfg tartConfig
 	must(json.Unmarshal(raw, &cfg))
@@ -195,7 +198,9 @@ func main() {
 				b, _ := bufio.NewReader(c).ReadString('\n')
 				log.Printf("VSOCK: guest said %q", b)
 				_, _ = c.Write([]byte("hello from host\n"))
-				c.Close()
+				if err := c.Close(); err != nil {
+					log.Printf("VSOCK close: %v", err)
+				}
 			}()
 		}
 	}()
@@ -216,7 +221,9 @@ func main() {
 			b := make([]byte, 256)
 			n, _ := c.Read(b)
 			log.Printf("VSOCK: guest replied %q", b[:n])
-			c.Close()
+			if err := c.Close(); err != nil {
+				log.Printf("VSOCK close: %v", err)
+			}
 			time.Sleep(25 * time.Second)
 		}
 	}()
