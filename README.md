@@ -252,4 +252,4 @@ questions.
 
 ## License
 
-MIT. See `LICENSE`.
+MITNC-1.0. See `LICENSE`.
